@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shadow Light Puzzle 3D</title>
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+</head>
+<body>
+  <canvas id="webgl"></canvas>
+  <div id="loading" class="loading"><div class="loader-logo">SL</div><div class="loading-title">Shadow Light Puzzle 3D</div><div class="loading-subtitle">Đang tải bằng CDN dự phòng...</div><div class="loading-bar"><span></span></div></div>
+  <aside class="panel left-panel">
+    <h1>Shadow Light Puzzle 3D</h1><p class="muted">Game giải đố ánh sáng, bóng đổ và phản xạ trong môi trường 3D</p>
+    <section><h2>Level</h2><select id="levelSelect" class="select"></select><div class="grid-2"><button id="prevLevel">← Màn trước</button><button id="nextLevel">Màn sau →</button></div><button id="resetLevel" class="wide">Reset màn</button><button id="autoSolve" class="wide accent">Demo: tự căn laser</button></section>
+    <section><h2>Camera & môi trường</h2><div class="grid-2"><button id="cameraMode">Orbit / Walk</button><button id="autoTour">Auto Tour</button><button id="toggleNight">Ngày / Đêm</button><button id="toggleWeather">Thời tiết</button></div><label>FOV: <span id="fovText">58°</span></label><input id="fovRange" type="range" min="35" max="85" value="58" /><label>Laser Power: <span id="powerText">100%</span></label><input id="powerRange" type="range" min="35" max="120" value="100" /></section>
+    <section><h2>Luật tương tác puzzle</h2><div class="grid-3"><button id="modeTranslate">Tịnh tiến</button><button id="modeRotate">Quay</button><button id="modeScale">Tỉ lệ<br><small>cổng tím</small></button></div><div class="grid-3 small-buttons"><button id="rotLeft">⟲ 15°</button><button id="rotRight">15° ⟳</button><button id="focusSelected">Focus</button></div><p class="hint">Luật chơi đã khóa gian lận: source chỉ xoay đầu phát, gương chỉ xoay ngang, target/cửa cố định, hộp vàng chỉ tịnh tiến, cổng tím dùng phép tỉ lệ. Các khối cơ bản đã được đưa thẳng vào puzzle: hộp/cầu/bánh xe/ấm trà có thể tịnh tiến, gương/source quay, cổng tím dùng tỉ lệ.</p></section>
+    <section><h2>Texture Mapping</h2><input id="textureInput" type="file" accept="image/*,.bmp" /><div class="grid-2"><select id="sampleTextureSelect" class="select small-select"><option value="metal">Metal/Grid</option><option value="circuit">Circuit</option><option value="warning">Warning Stripe</option><option value="plasma">Plasma/Sphere</option><option value="rubber">Rubber/Wheel</option><option value="ceramic">Ceramic/Teapot</option></select><button id="applySampleTexture">Áp texture mẫu</button></div><button id="clearTexture" class="wide">Reset texture object</button><p class="hint">Click object → chọn ảnh bitmap (.png/.jpg/.bmp) hoặc áp texture mẫu. Chức năng này chứng minh texture mapping tương tác.</p></section><section><h2>Load model 3D</h2><div class="grid-2"><button id="loadRobotSample">Robot mẫu</button><button id="loadCrystalSample">Tinh thể mẫu</button></div><input id="modelInput" type="file" accept=".glb,.gltf" /><p class="hint">Có sẵn 2 model mẫu trong assets/models để demo chức năng load model. Vẫn có thể nạp thêm .glb/.gltf từ máy nếu muốn.</p></section>
+  </aside>
+  <aside class="panel right-panel">
+    <section><h2>Nhiệm vụ</h2><div class="mission-card"><h3 id="levelTitle">Level</h3><p id="levelDescription">Mô tả nhiệm vụ</p><div id="objectiveList" class="objectives"></div></div></section>
+    <section><h2>Thông tin đối tượng</h2><div id="objectInfo" class="info-card"><strong>Chưa chọn đối tượng</strong><p>Click vào object trong phòng thí nghiệm để xem thông tin.</p></div></section>
+    <section><h2>Khu thực hành biến đổi 3D</h2><div id="galleryStatus" class="lab-status"><div class="lab-row"><span>○</span><b>Tịnh tiến</b><em>đưa 1 khối vào bệ tịnh tiến</em></div><div class="lab-row"><span>○</span><b>Quay</b><em>quay 1 khối bằng gizmo Quay</em></div><div class="lab-row"><span>○</span><b>Tỉ lệ</b><em>phóng to/thu nhỏ 1 khối</em></div><div class="lab-row"><span>○</span><b>Texture</b><em>áp bitmap hoặc texture mẫu</em></div></div></section><section><h2>Mini map</h2><canvas id="minimap" width="330" height="210"></canvas></section>
+    <section><h2>Trạng thái</h2><div class="status-grid"><span>FPS:</span><strong id="fpsText">--</strong><span>Mode:</span><strong id="modeText">Orbit</strong><span>Weather:</span><strong id="weatherText">Clear</strong><span>Selected:</span><strong id="selectedText">None</strong><span>Door:</span><strong id="doorText">Locked</strong><span>Targets:</span><strong id="targetsText">0/0</strong>
+        <span>Auto next:</span><strong>On</strong></div></section>
+  </aside>
+  <div class="bottom-help"><kbd>W A S D</kbd> đi bộ <kbd>Q/E</kbd> lên/xuống <kbd>Z/X</kbd> xoay ngang <kbd>C/V</kbd> nâng-hạ laser <kbd>T</kbd> texture mẫu <kbd>R</kbd> reset <kbd>Esc</kbd> bỏ chọn <kbd>Chuột trái</kbd> chọn object</div>
+  <div id="toast" class="toast hidden"></div>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+  <script type="module" src="./assets/js/main.js"></script>
+</body>
+</html>
